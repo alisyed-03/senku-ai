@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from azure.identity import AzureCliCredential
+from azure.identity import DefaultAzureCredential
 from azure.storage.blob import BlobServiceClient
 
 from database import initialize_database
@@ -21,7 +21,9 @@ ACCOUNT_URL = (
 
 
 def get_blob_client():
-    credential = AzureCliCredential()
+    credential = DefaultAzureCredential(
+        exclude_interactive_browser_credential=True
+    )
 
     service = BlobServiceClient(
         account_url=ACCOUNT_URL,

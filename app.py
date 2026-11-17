@@ -1,14 +1,34 @@
 """Senku sales intelligence workspace."""
 import logging
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 from agent import ask_senku
+from cloud_storage import download_sales
 from tools.analytics import DB_PATH, get_sales_summary
 
 st.set_page_config(page_title="Senku | Sales intelligence", page_icon="✳", layout="wide")
+
+
+@st.cache_resource
+def initialize_senku_data():
+    db_path = Path(__file__).resolve().parent / "data" / "sales.db"
+
+    if not db_path.exists():
+        download_sales()
+
+    return True
+
+
+try:
+    initialize_senku_data()
+except Exception as error:
+    st.error("Unable to initialize Senku's cloud dataset.")
+    st.exception(error)
+    st.stop()
 
 # Taste skill's forest-pale-lime palette and Geist pairing, adapted to Streamlit.
 st.markdown("""
