@@ -151,13 +151,19 @@ for message_index, message in enumerate(st.session_state.messages):
 
 question = st.chat_input("Ask about revenue, products, regions, or monthly performance…") or question
 if question:
+    # Capture history before adding the new question
+    previous_messages = st.session_state.messages.copy()
+
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant", avatar="✳"):
         try:
             with st.spinner("Querying your sales data…"):
-                answer, tool_history = ask_senku(question)
+                answer, tool_history = ask_senku(
+                    question,
+                    chat_history=previous_messages
+                )
             st.session_state.messages.append({"role": "assistant", "content": answer, "tool_history": tool_history})
             st.rerun()
         except Exception:

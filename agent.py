@@ -95,35 +95,44 @@ FUNCTIONS = {
 }
 
 
-def ask_senku(question):
-    """Run an agent loop with Azure GPT-4.1-mini."""
+def ask_senku(question, chat_history=None):
+    """Run Senku with conversation history and tool calling."""
 
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are Senku, an intelligent AI data analyst. "
-                "You analyze a retail sales database. "
-                "Always use tools for questions involving "
-                "actual sales data or numerical results. "
-                "Never invent revenue figures. "
-                "Explain your findings clearly and concisely. "
-                "If the available tools cannot answer a question, "
-                "explain the limitation. "
-                "Do not assume correlation proves causation."
-            )
-        },
-        {
-            "role": "user",
-            "content": question
-        }
-    ]
+    system_message = {
+        "role": "system",
+        "content": (
+            "You are Senku, an intelligent AI data analyst. "
+            "You analyze a retail sales database. "
+            "Always use tools for questions involving actual "
+            "sales data or numerical results. "
+            "Never invent revenue figures. "
+            "Use conversation history to understand follow-up "
+            "questions and references to earlier results. "
+            "If available tools cannot answer a question, "
+            "explain the limitation. "
+            "Do not assume correlation proves causation."
+        )
+    }
+
+    messages = [system_message]
+
+    # Add previous conversation messages
+    if chat_history:
+        for message in chat_history[-10:]:
+            if message["role"] in ("user", "assistant"):
+                messages.append({
+                    "role": message["role"],
+                    "content": message["content"]
+                })
+
+    messages.append({
+        "role": "user",
+        "content": question
+    })
 
     tool_history = []
 
-    # Limit tool-calling rounds to control cost
     for step in range(5):
-
         response = client.chat.completions.create(
             model=MODEL,
             messages=messages,
@@ -137,16 +146,13 @@ def ask_senku(question):
             assistant_message.model_dump(exclude_none=True)
         )
 
-        # If no tool calls, return the final answer
         if not assistant_message.tool_calls:
             return (
                 assistant_message.content or "No answer returned.",
                 tool_history
             )
 
-        # Execute requested tools
         for tool_call in assistant_message.tool_calls:
-
             function_name = tool_call.function.name
 
             try:
@@ -172,7 +178,6 @@ def ask_senku(question):
                 "result": result
             })
 
-            # Return tool results to Azure AI
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
