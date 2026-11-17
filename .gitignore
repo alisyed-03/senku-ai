@@ -227,3 +227,6 @@ __marimo__/
 !.env.example
 .venv/
 *.db
+
+# Local design checks and browser profiles
+.taste-skill/
