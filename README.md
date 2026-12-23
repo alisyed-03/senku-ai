@@ -4,7 +4,7 @@ Senku is an Azure-powered sales intelligence application that turns natural-lang
 
 Instead of relying on a language model to invent numerical answers, Senku lets GPT-4.1-mini select from a set of approved analytics functions. Python executes the functions against a SQLite sales database and returns the calculated results to the model for interpretation.
 
-**Project status:** Working locally with Azure-hosted model inference and Azure Blob Storage integration. Azure App Service deployment configuration is included, but a working public website is not currently verified.
+**Project status:** Senku runs locally as a Streamlit application, using Azure OpenAI (GPT-4.1-mini) for model inference and Azure Blob Storage for shared sales data.
 
 ## Key features
 
@@ -206,12 +206,12 @@ senku-ai/
 - Model credentials are read from environment variables rather than embedded in source code; local `.env` and Streamlit secrets files are excluded by `.gitignore`.
 - The model cannot submit arbitrary SQL or execute arbitrary Python through the current registered tools. The tool queries are SELECT statements; the underlying SQLite connection is not opened in enforced read-only mode.
 
-The deployment files are included for future hosting. Public availability, access control, runtime stability, and production readiness are not asserted. Before exposing a hosted instance, configure authentication, least-privilege identities, secret management, and cost/rate controls.
+Azure App Service deployment files are included as an optional future extension. The current setup uses a local dashboard, cloud-hosted model inference, and cloud storage. Before hosting externally, configure authentication, least-privilege identities, secret management, and cost/rate controls.
 
 ## Limitations and next steps
 
 - Analysis is restricted to the three implemented tools and the synthetic dataset schema.
 - Conversation context is session-based, not persistent across sessions.
 - Cloud data synchronization is on demand or at initialization, not real-time streaming.
-- Future improvements include date-filtered product/region analysis, automated evaluation against independently computed SQL answers, enforced read-only database connections, stronger error handling and observability, and verified cloud hosting.
+- Future improvements include date-filtered product/region analysis, automated evaluation against independently computed SQL answers, enforced read-only database connections, stronger error handling and observability, and optional cloud hosting.
 
